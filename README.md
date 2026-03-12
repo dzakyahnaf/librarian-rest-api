@@ -14,13 +14,70 @@ Ikuti instruksi berikut untuk menjalankan server API secara lokal di komputer An
    npm install
    ```
 2. **Setup Environment Variables**
+   
+   Proyek ini mendukung dua mode koneksi database. Pilih **salah satu** sesuai kebutuhan:
+
+   ---
+
+   **Opsi A: Menggunakan Supabase (Cloud)**
+   
    File konfigurasi `.env` telah disetel bersama dengan URL database Supabase Anda. Apabila memindahkan / melakukan setup di tempat baru, pastikan file `.env` berisi:
    ```env
    PORT=5000
    DATABASE_URL="postgresql://postgres.[ID]:[PASSWORD]@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres"
    DIRECT_URL="postgresql://postgres.[ID]:[PASSWORD]@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres"
    ```
-3. **Jalankan Development Server**
+
+   **Opsi B: Menggunakan PostgreSQL Lokal (PgAdmin)**
+   
+   Jika Anda ingin menjalankan proyek menggunakan database PostgreSQL lokal di komputer sendiri:
+   
+   a. Pastikan **PostgreSQL** sudah ter-install dan berjalan di komputer Anda (bisa diakses via **PgAdmin**).
+   
+   b. Buat database baru di PgAdmin:
+      - Buka **PgAdmin** → klik kanan pada **Databases** → **Create** → **Database**.
+      - Beri nama database: `library_db` (atau nama lain sesuai keinginan).
+   
+   c. Salin file `.env.local` menjadi `.env`:
+      ```bash
+      cp .env.local .env
+      ```
+   
+   d. Sesuaikan isi `.env` dengan kredensial PostgreSQL lokal Anda:
+      ```env
+      PORT=5000
+      DATABASE_URL="postgresql://[USER]:[PASSWORD]@localhost:5432/[NAMA_DATABASE]"
+      DIRECT_URL="postgresql://[USER]:[PASSWORD]@localhost:5432/[NAMA_DATABASE]"
+      ```
+      - `[USER]` — Username PostgreSQL (default: `postgres`)
+      - `[PASSWORD]` — Password yang Anda atur saat instalasi PostgreSQL
+      - `[NAMA_DATABASE]` — Nama database yang telah dibuat (contoh: `library_db`)
+      
+      Contoh (menggunakan nilai default):
+      ```env
+      PORT=5000
+      DATABASE_URL="postgresql://postgres:password123@localhost:5432/library_db"
+      DIRECT_URL="postgresql://postgres:password123@localhost:5432/library_db"
+      ```
+
+   ---
+
+3. **Generate Prisma Client**
+   Perintah ini men-generate kode Prisma Client berdasarkan schema yang ada di `prisma/schema.prisma`, agar bisa digunakan di dalam kode TypeScript:
+   ```bash
+   npx prisma generate
+   ```
+4. **Sinkronisasi Schema ke Database**
+   Perintah ini akan menyinkronkan schema Prisma ke database Supabase Anda (membuat/memperbarui tabel-tabel yang diperlukan):
+   ```bash
+   npx prisma db push
+   ```
+5. **Seed Database (Opsional)**
+   Jika database masih kosong dan Anda ingin mengisi data awal (kategori dan layout default), jalankan:
+   ```bash
+   npx prisma db seed
+   ```
+6. **Jalankan Development Server**
    ```bash
    npm run dev
    ```
